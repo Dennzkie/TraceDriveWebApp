@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TraceDrive Frontend Prototype</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" role="img">
+              <path d="M24 5 8 11v11c0 10.2 6.8 17.7 16 21 9.2-3.3 16-10.8 16-21V11L24 5Z" />
+              <path d="M15 27h18M18 21h12M20 15h8" />
+            </svg>
+          </div>
+          <div>
+            <strong>TraceDrive</strong>
+            <span>Accident Records</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="dashboard" type="button">
+            <span class="icon" data-icon="dashboard"></span>
+            Overview
+          </button>
+          <button class="nav-item" data-view="incidents" type="button">
+            <span class="icon" data-icon="file"></span>
+            Incident Records
+          </button>
+          <button class="nav-item" data-view="vehicles" type="button">
+            <span class="icon" data-icon="car"></span>
+            Vehicles
+          </button>
+          <button class="nav-item" data-view="evidence" type="button">
+            <span class="icon" data-icon="folder"></span>
+            Evidence
+          </button>
+          <button class="nav-item" data-view="reports" type="button">
+            <span class="icon" data-icon="chart"></span>
+            Reports
+          </button>
+          <button class="nav-item" data-view="access" type="button">
+            <span class="icon" data-icon="shield"></span>
+            User Access
+          </button>
+        </nav>
+
+        <div class="sidebar-card">
+          <span class="mini-label">Dataset window</span>
+          <strong>2023-2025</strong>
+          <p>Authorized incident records prepared for academic prototype review.</p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="mobile-menu" type="button" aria-label="Open menu">
+            <span class="icon" data-icon="menu"></span>
+          </button>
+          <div>
+            <p class="page-kicker">Philippine National Police</p>
+            <h1 id="pageTitle">Vehicle Accident Tracking</h1>
+          </div>
+          <div class="topbar-actions">
+            <label class="search-box">
+              <span class="icon" data-icon="search"></span>
+              <input id="globalSearch" type="search" placeholder="Search plate, driver, case ID" autocomplete="off" />
+            </label>
+            <button class="ghost-btn" id="exportBtn" type="button">
+              <span class="icon" data-icon="download"></span>
+              Export
+            </button>
+            <button class="primary-btn" id="newCaseBtn" type="button">
+              <span class="icon" data-icon="plus"></span>
+              New incident
+            </button>
+          </div>
+        </header>
+
+        <section class="quick-search">
+          <div>
+            <span class="mini-label">Plate lookup</span>
+            <h2>Find vehicle, owner, driver, and linked accident records.</h2>
+          </div>
+          <form id="plateForm" class="plate-form">
+            <input id="plateInput" type="text" placeholder="Example: NCP 4821" />
+            <button class="primary-btn" type="submit">
+              <span class="icon" data-icon="search"></span>
+              Search plate
+            </button>
+          </form>
+        </section>
+
+        <section class="view active" id="dashboardView" data-view-panel="dashboard">
+          <div class="metric-grid" id="metrics"></div>
+          <div class="dashboard-grid">
+            <article class="panel trend-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="mini-label">Analytics</span>
+                  <h3>Accident trends by month</h3>
+                </div>
+                <div class="segmented" role="tablist" aria-label="Year filter">
+                  <button class="active" data-year="2025" type="button">2025</button>
+                  <button data-year="2024" type="button">2024</button>
+                  <button data-year="2023" type="button">2023</button>
+                </div>
+              </div>
+              <div class="bar-chart" id="barChart" aria-label="Monthly accident chart"></div>
+            </article>
+
+            <article class="panel map-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="mini-label">Monitoring</span>
+                  <h3>Incident concentration</h3>
+                </div>
+                <span class="status-dot warning">Live view</span>
+              </div>
+              <div class="map-card" aria-label="Accident hotspot map">
+                <div class="road road-a"></div>
+                <div class="road road-b"></div>
+                <div class="road road-c"></div>
+                <button class="hotspot h1" type="button" data-tip="Quezon Ave: 24 incidents"></button>
+                <button class="hotspot h2" type="button" data-tip="EDSA: 19 incidents"></button>
+                <button class="hotspot h3" type="button" data-tip="Commonwealth: 15 incidents"></button>
+                <button class="hotspot h4" type="button" data-tip="Aurora Blvd: 11 incidents"></button>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="mini-label">Case flow</span>
+                  <h3>Status distribution</h3>
+                </div>
+              </div>
+              <div class="status-list" id="statusList"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="mini-label">Recent activity</span>
+                  <h3>Evidence and updates</h3>
+                </div>
+              </div>
+              <div class="activity-list" id="activityList"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view records-layout" id="incidentsView" data-view-panel="incidents">
+          <div class="panel records-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="mini-label">Records management</span>
+                <h3>Accident incident records</h3>
+              </div>
+              <div class="filter-row">
+                <select id="statusFilter" aria-label="Filter by status">
+                  <option value="all">All statuses</option>
+                  <option value="Under Review">Under Review</option>
+                  <option value="Open">Open</option>
+                  <option value="Resolved">Resolved</option>
+                  <option value="Archived">Archived</option>
+                </select>
+                <select id="severityFilter" aria-label="Filter by severity">
+                  <option value="all">All severity</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Case ID</th>
+                    <th>Plate</th>
+                    <th>Driver</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Severity</th>
+                    <th>Evidence</th>
+                  </tr>
+                </thead>
+                <tbody id="incidentRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="panel detail-panel" id="caseDetail"></aside>
+        </section>
+
+        <section class="view" id="vehiclesView" data-view-panel="vehicles">
+          <div class="vehicle-grid" id="vehicleGrid"></div>
+        </section>
+
+        <section class="view" id="evidenceView" data-view-panel="evidence">
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <span class="mini-label">File management</span>
+                <h3>Evidence repository</h3>
+              </div>
+              <button class="ghost-btn" type="button">
+                <span class="icon" data-icon="upload"></span>
+                Upload evidence
+              </button>
+            </div>
+            <div class="evidence-grid" id="evidenceGrid"></div>
+          </div>
+        </section>
+
+        <section class="view" id="reportsView" data-view-panel="reports">
+          <div class="report-grid">
+            <article class="panel report-builder">
+              <div class="panel-heading">
+                <div>
+                  <span class="mini-label">PDF report generation</span>
+                  <h3>Build accident summary</h3>
+                </div>
+              </div>
+              <div class="form-grid">
+                <label>
+                  Report period
+                  <select>
+                    <option>January - December 2025</option>
+                    <option>January - December 2024</option>
+                    <option>January - December 2023</option>
+                  </select>
+                </label>
+                <label>
+                  Report type
+                  <select>
+                    <option>Accident trend summary</option>
+                    <option>Case status summary</option>
+                    <option>Vehicle plate lookup history</option>
+                  </select>
+                </label>
+                <label>
+                  Include sections
+                  <select>
+                    <option>Analytics, cases, evidence</option>
+                    <option>Analytics only</option>
+                    <option>Case inventory only</option>
+                  </select>
+                </label>
+                <button class="primary-btn wide" id="generateReportBtn" type="button">
+                  <span class="icon" data-icon="file"></span>
+                  Generate preview
+                </button>
+              </div>
+            </article>
+            <article class="panel report-preview" id="reportPreview">
+              <span class="mini-label">Preview</span>
+              <h3>2025 Accident Monitoring Summary</h3>
+              <p>Prepared for authorized personnel review. Includes incident totals, case statuses, severe collisions, and uploaded evidence counts.</p>
+              <div class="preview-lines">
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="accessView" data-view-panel="access">
+          <div class="access-grid">
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="mini-label">Authentication</span>
+                  <h3>Authorized personnel</h3>
+                </div>
+              </div>
+              <div class="user-list" id="userList"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="mini-label">Role-based access</span>
+                  <h3>Permission matrix</h3>
+                </div>
+              </div>
+              <div class="permission-list">
+                <div><strong>Administrator</strong><span>Full records, analytics, reports, and user access</span></div>
+                <div><strong>Investigator</strong><span>Incident encoding, evidence uploads, status updates</span></div>
+                <div><strong>Records Officer</strong><span>Vehicle lookup, document retrieval, report export</span></div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="caseModal">
+      <form method="dialog" class="modal-card">
+        <div class="panel-heading">
+          <div>
+            <span class="mini-label">Incident encoding</span>
+            <h3>New accident record</h3>
+          </div>
+          <button class="icon-btn" value="cancel" aria-label="Close" type="submit">
+            <span class="icon" data-icon="x"></span>
+          </button>
+        </div>
+        <div class="form-grid">
+          <label>Plate number<input type="text" value="TRD 1094" /></label>
+          <label>Driver name<input type="text" value="Miguel Reyes" /></label>
+          <label>Location<input type="text" value="Quezon Avenue" /></label>
+          <label>Case status<select><option>Under Review</option><option>Open</option><option>Resolved</option></select></label>
+        </div>
+        <button class="primary-btn wide" value="default" type="submit">Save frontend demo record</button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
